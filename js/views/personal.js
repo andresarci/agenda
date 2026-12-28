@@ -5,7 +5,6 @@ import { sampleWorkouts, Lyfta, MyFitnessPal } from '../integrations.js';
 import { suggestOutfits, wardrobe, TYPES, OCCASIONS } from '../outfit.js';
 import { barChart, ring } from '../charts.js';
 import { empty } from './common.js';
-import { renderHealth, drawHealthChart } from './salud.js';
 
 export const personalState = { gymMetric: 'sessions' };
 
@@ -38,9 +37,8 @@ export function renderPersonal() {
   const combos = store.all('outfits');
 
   return `
-  ${renderHealth()}
   <section class="card self-start">
-    <div class="flex items-center justify-between"><h2 class="h2">🏋️ Gym</h2><span class="text-xs muted">Apple Health · Lyfta</span></div>
+    <div class="flex items-center justify-between"><h2 class="h2">🏋️ Gym</h2><span class="text-xs muted">Lyfta</span></div>
     <div class="grid grid-cols-3 gap-2 my-3 text-center">
       <div class="stat"><b>${week.length}</b><span>sesiones</span></div>
       <div class="stat"><b>${week.reduce((s, w) => s + (+w.minutes || 0), 0)}</b><span>minutos</span></div>
@@ -55,12 +53,13 @@ export function renderPersonal() {
     <div class="flex flex-wrap gap-2 mt-3">
       <button class="btn-primary" data-action="add-workout">＋ Registrar</button>
       <button class="btn" data-action="import" data-kind="lyfta">Importar CSV/JSON</button>
+      <button class="btn" data-action="lyfta-api">↻ Traer de Lyfta</button>
     </div>
   </section>
 
   <div class="space-y-4">
     <section class="card">
-      <div class="flex items-center justify-between"><h2 class="h2">🍎 Nutrición</h2><span class="text-xs muted">Apple Health</span></div>
+      <div class="flex items-center justify-between"><h2 class="h2">🍎 Nutrición</h2><span class="text-xs muted">MyFitnessPal</span></div>
       <div class="flex items-center gap-4 my-3">
         ${ring(kcal / goal, kcal.toLocaleString('es'), `de ${goal.toLocaleString('es')} kcal`, kcal > goal ? '#fca5a5' : '#86efac')}
         <div class="flex-1">
@@ -107,7 +106,6 @@ export function renderPersonal() {
 }
 
 export function drawPersonalCharts() {
-  drawHealthChart();
   const days = weekDays();
   const workouts = workoutList();
   const bySessions = personalState.gymMetric === 'sessions';
@@ -160,6 +158,12 @@ export function importFile(kind) {
     } catch (err) { toast(err.message); }
   };
   input.click();
+}
+
+export async function lyftaApi() {
+  toast('Consultando Lyfta…');
+  try { const n = await Lyfta.fetchFromApi(); toast(n ? `${n} sesiones actualizadas` : 'Ya estaba al día'); }
+  catch (err) { toast(err.message); }
 }
 
 function clothingForm(col, id, title, extra) {

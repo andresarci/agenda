@@ -1,13 +1,13 @@
 // Service Worker: interfaz disponible sin conexión.
 // Estrategia "red primero": con internet siempre ves la versión más reciente; sin él, la copia guardada.
-const CACHE = 'vida-v2';
+const CACHE = 'vida-v1';
 const FILES = [
   './', 'index.html', 'manifest.json', 'css/styles.css', 'vendor/chart.umd.js', 'assets/bg.jpg',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
   'js/app.js', 'js/utils.js', 'js/store.js', 'js/sync.js', 'js/integrations.js', 'js/weather.js',
   'js/outfit.js', 'js/charts.js', 'js/background.js',
   'js/views/common.js', 'js/views/inicio.js', 'js/views/agenda.js', 'js/views/personal.js',
-  'js/views/habitos.js', 'js/views/ajustes.js', 'js/views/salud.js',
+  'js/views/habitos.js', 'js/views/ajustes.js',
 ];
 
 self.addEventListener('install', (e) => {

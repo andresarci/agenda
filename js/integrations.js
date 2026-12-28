@@ -1,5 +1,6 @@
 // Adaptadores para Lyfta (gym) y MyFitnessPal (nutrición) + datos de muestra.
 import * as store from './store.js';
+import { callScript } from './sync.js';
 import { iso, addDays } from './utils.js';
 
 /** Lector CSV (admite comillas, comas/punto y coma/tabulador y BOM). */
@@ -85,6 +86,22 @@ export const Lyfta = {
     if (!list.length) throw new Error('No encontré columnas de fecha reconocibles en el archivo.');
     store.upsertMany('workouts', list);
     return list.length;
+  },
+  /** Trae las sesiones recientes desde la API oficial (la clave vive en Apps Script). */
+  async fetchFromApi() {
+    if (!store.prefs.scriptUrl) throw new Error('Primero conecta Google Apps Script en Configuración.');
+    const res = await callScript('lyfta');
+    const list = (res.workouts || []).map((w) => ({
+      id: `lyfta-${w.id}`, date: toIsoDate(w.date), name: w.title || 'Entrenamiento',
+      minutes: durationMin(w.duration || ''), volume: Math.round(num(w.volume)), unit: w.unit || '', source: 'Lyfta',
+    })).filter((w) => w.date);
+    // Solo escribe lo nuevo o modificado, para no reenviar todo cada vez.
+    const changed = list.filter((w) => {
+      const old = store.get('workouts', w.id);
+      return !old || ['date', 'name', 'minutes', 'volume', 'unit'].some((k) => old[k] !== w[k]);
+    });
+    if (changed.length) store.upsertMany('workouts', changed);
+    return changed.length;
   },
 };
 

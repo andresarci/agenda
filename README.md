@@ -39,12 +39,11 @@ Todas empiezan con `id | updatedAt | deleted`, seguidas de:
 | garments | name, type, tmin, tmax, tags, link, notes |
 | outfits | name, pieces, tmin, tmax, tags, link, notes |
 | settings | value |
-| health | date, metrics |
 
 Si las creas a mano, usa esos nombres exactos, la fila 1 como encabezado y formato **Texto sin formato**. Si editas una celda directamente en la hoja, sube también `updatedAt` (milisegundos actuales) para que la app tome el cambio.
 
 ## 4. Integraciones
-- **Apple Health:** un Atajo del iPhone envía los totales del día con `"action": "health"` y `"token"` a la misma URL `/exec` (POST, JSON). Nombres reconocidos: `calories, protein, carbs, fat, water, steps, distance, activeEnergy, restingEnergy, exerciseMinutes, heartRate, restingHeartRate, hrv, weight`. Otros nombres también se guardan y se muestran.
+- **Lyfta (automático, opcional):** genera una clave en https://my.lyfta.app/community/api, guárdala en Apps Script → ⚙️ Configuración del proyecto → **Propiedades del script** como `LYFTA_API_KEY`, y en la app pulsa **Traer de Lyfta**. Si Apps Script pide autorizar el acceso a un servicio externo, ejecuta `setup` otra vez, acepta y publica una versión nueva.
 - **Lyfta (archivo):** importa el CSV exportado (o un JSON). El volumen usa la unidad de tu archivo.
 - **MyFitnessPal:** importa el CSV de nutrición (la exportación oficial requiere Premium); suma las comidas de cada día. Sin Premium, usa los botones +100/+250/+500 o **Editar**.
 - **ALTA:** no hay conexión automática; guarda enlaces, notas y ocasiones en tu armario.

@@ -4,7 +4,6 @@ import { iso, esc, weekDays, fmt, cap } from '../utils.js';
 import { getWeather, describe, toUnit, weatherError } from '../weather.js';
 import { suggestOutfits } from '../outfit.js';
 import { ring } from '../charts.js';
-import { renderHealth } from './salud.js';
 import { eventRow, habitRow, sortEvents, empty } from './common.js';
 
 export const greeting = (h = new Date().getHours()) => (h >= 5 && h < 12 ? 'Buenos días' : h >= 12 && h < 19 ? 'Buenas tardes' : 'Buenas noches');
@@ -43,8 +42,6 @@ export function renderInicio(ctx) {
     </div>
     ${weatherWidget()}
   </header>
-
-  ${renderHealth()}
 
   <div class="space-y-4">
     <section class="card">
