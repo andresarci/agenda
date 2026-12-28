@@ -20,6 +20,7 @@ const SCHEMA = {
   garments:  { name: 's', type: 's', tmin: 's', tmax: 's', tags: 's', link: 's', notes: 's' },
   outfits:   { name: 's', pieces: 's', tmin: 's', tmax: 's', tags: 's', link: 's', notes: 's' },
   settings:  { value: 'j' },
+  health:    { date: 's', metrics: 'j' },
 };
 
 const columns_ = (name) => ['id', 'updatedAt', 'deleted'].concat(Object.keys(SCHEMA[name]));
@@ -52,7 +53,7 @@ function doPost(e) {
     if (SECRET === 'CAMBIA-ESTA-CLAVE') return json_({ ok: false, error: 'Define tu clave SECRET en Code.gs y vuelve a implementar.' });
     if (body.token !== SECRET) return json_({ ok: false, error: 'Clave secreta incorrecta.' });
     if (body.action === 'ping') return json_({ ok: true });
-    if (body.action === 'lyfta') return json_(lyfta_());
+    if (body.action === 'health') return json_(health_(body));
     if (body.action === 'sync') return json_(sync_(body.changes || {}));
     return json_({ ok: false, error: 'Acción desconocida.' });
   } catch (err) {
@@ -124,25 +125,41 @@ function decode_(name, cols, row) {
 }
 
 /**
- * Lyfta (opcional). Genera tu clave en https://my.lyfta.app/community/api y guárdala en:
- * Apps Script > Configuración del proyecto > Propiedades del script > LYFTA_API_KEY
+ * Apple Health: un Atajo del iPhone envía los totales de hoy. Ejemplo:
+ * { "action": "health", "token": "...", "calories": 1850, "steps": 8200, "heartRate": 72 }
+ * Se acepta cualquier nombre de métrica; los vacíos o en 0 no sobrescriben nada.
+ * "date" (AAAA-MM-DD) es opcional.
  */
-function lyfta_() {
-  const key = PropertiesService.getScriptProperties().getProperty('LYFTA_API_KEY');
-  if (!key) return { ok: false, error: 'Falta la propiedad LYFTA_API_KEY en Apps Script.' };
-  const res = UrlFetchApp.fetch('https://my.lyfta.app/api/v1/workouts?limit=100&page=1', {
-    headers: { Authorization: 'Bearer ' + key },
-    muteHttpExceptions: true,
+function health_(body) {
+  const zone = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(body.date || '') ? body.date : Utilities.formatDate(new Date(), zone, 'yyyy-MM-dd');
+  const received = {};
+  Object.keys(body).forEach((key) => {
+    if (['action', 'token', 'date'].indexOf(key) >= 0) return;
+    const value = number_(body[key]);
+    if (value > 0) received[key] = Math.round(value * 10) / 10;
   });
-  if (res.getResponseCode() !== 200) return { ok: false, error: 'Lyfta respondió ' + res.getResponseCode() };
-  const list = JSON.parse(res.getContentText()).workouts || [];
-  return {
-    ok: true,
-    workouts: list.map((w) => ({
-      id: w.id, title: w.title, date: w.workout_perform_date, duration: w.workout_duration,
-      volume: w.total_volume || w.totalLiftedWeight, unit: w.weight_unit,
-    })),
-  };
+  if (!Object.keys(received).length) return { ok: false, error: 'No llegaron datos de Apple Health.' };
+
+  // Conserva las métricas del día que no vengan en este envío.
+  const previous = sync_({}).data.health.filter((r) => r.id === date)[0];
+  const now = Date.now();
+  const metrics = Object.assign({}, previous ? previous.metrics : {}, received);
+  const changes = { health: [{ id: date, updatedAt: now, deleted: false, date: date, metrics: metrics }] };
+  if (received.calories) {
+    changes.nutrition = [{ id: date, updatedAt: now, deleted: false, date: date, calories: Math.round(received.calories) }];
+  }
+  sync_(changes);
+  return { ok: true, date: date, received: received };
+}
+
+/** Acepta 1850, "1850.4", "1,850" o "1850,4 kcal". */
+function number_(v) {
+  let s = String(v || '').replace(/[^0-9.,]/g, '');
+  if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, '');
+  else if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, '').replace(',', '.');
+  else s = s.replace(',', '.');
+  return Number(s) || 0;
 }
 
 function json_(obj) {

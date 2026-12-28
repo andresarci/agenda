@@ -9,11 +9,12 @@ import { toast } from './utils.js';
 import { renderInicio, greeting } from './views/inicio.js';
 import { renderAgenda, agendaState, shiftCursor, editEvent, deleteEvent } from './views/agenda.js';
 import * as personal from './views/personal.js';
+import { healthState, drawHealthChart } from './views/salud.js';
 import { renderHabitos, drawHabitCharts, habitsState, editHabit, deleteHabit } from './views/habitos.js';
 import { openSettings } from './views/ajustes.js';
 
 const VIEWS = {
-  inicio: { render: renderInicio },
+  inicio: { render: renderInicio, after: drawHealthChart },
   agenda: { render: renderAgenda },
   personal: { render: personal.renderPersonal, after: personal.drawPersonalCharts },
   habitos: { render: renderHabitos, after: drawHabitCharts },
@@ -65,11 +66,11 @@ const ACTIONS = {
   'agenda-shift': (d) => { shiftCursor(+d.dir); render(); },
   'agenda-today': () => { agendaState.cursor = iso(); render(); },
   'pick-day': (d) => { agendaState.cursor = d.date; render(); },
+  'health-metric': (d) => { healthState.metric = d.metric; render(); },
   'gym-metric': (d) => { personal.personalState.gymMetric = d.metric; render(); },
   'add-workout': () => personal.addWorkout(),
   'delete-workout': (d) => { if (confirm('¿Eliminar este entrenamiento?')) store.remove('workouts', d.id); },
   import: (d) => personal.importFile(d.kind),
-  'lyfta-api': () => personal.lyftaApi(),
   'add-kcal': (d) => personal.addCalories(+d.n),
   'edit-kcal': () => personal.editCalories(),
   'edit-garment': (d) => personal.editGarment(d.id),

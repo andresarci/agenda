@@ -3,7 +3,7 @@
 // (gana el cambio más reciente). Los borrados se guardan como "lápidas" (deleted: true).
 import { iso, uid } from './utils.js';
 
-export const COLLECTIONS = ['events', 'habits', 'checks', 'workouts', 'nutrition', 'garments', 'outfits', 'settings'];
+export const COLLECTIONS = ['events', 'habits', 'checks', 'workouts', 'nutrition', 'garments', 'outfits', 'settings', 'health'];
 const DATA_KEY = 'vida.data.v1';
 const DIRTY_KEY = 'vida.dirty.v1';
 const PREFS_KEY = 'vida.prefs.v1';
