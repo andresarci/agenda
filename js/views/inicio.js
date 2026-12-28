@@ -43,27 +43,16 @@ export function renderInicio(ctx) {
     ${weatherWidget()}
   </header>
 
-  <div class="space-y-4">
-    <section class="card">
-      <div class="flex items-center justify-between mb-2">
-        <h2 class="h2">Ropa del día</h2>
-        <button class="chip" data-action="go" data-view="personal">Ver armario</button>
-      </div>
-      <p class="text-sm muted mb-2">Ocasión: <b class="text-white">${cap(outfit.occasion)}</b></p>
-      ${first ? `<p class="font-medium">${first.pieces.map((p) => esc(p.name)).join(' + ')}</p>` : empty('No hay prendas para este clima. Añade algunas en Personal.')}
-      <p class="text-xs muted mt-2">${outfit.tips.join(' · ')} ${first?.sample ? '<span class="sample">MUESTRA</span>' : ''}</p>
-    </section>
-
-    <section class="card">
+    <section class="card self-start">
       <h2 class="h2 mb-3">Hábitos de hoy</h2>
       <div class="flex justify-center mb-3">
         ${ring(list.length ? done / list.length : 0, `${list.length ? Math.round(done / list.length * 100) : 0}%`, `${done} de ${list.length}`)}
       </div>
       <ul class="space-y-2">${list.map((h) => habitRow(h, today, ctx.popped)).join('') || empty('Crea tu primer hábito en la pestaña Hábitos.')}</ul>
     </section>
-  </div>
 
-  <section class="card self-start">
+  <div class="space-y-4">
+  <section class="card">
     <div class="flex items-center justify-between mb-2">
       <h2 class="h2">Tu semana</h2>
       <button class="chip on" data-action="new-event">＋ Nuevo</button>
@@ -76,5 +65,16 @@ export function renderInicio(ctx) {
   }).join('')}
     ${undated.length ? `<h3 class="day-label">Sin fecha</h3><ul class="space-y-2">${undated.map((e) => eventRow(e)).join('')}</ul>` : ''}
     ${!events.length && !undated.length ? empty('Nada pendiente esta semana ✨') : ''}
-  </section>`;
+  </section>
+
+    <section class="card">
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="h2">Ropa del día</h2>
+        <button class="chip" data-action="go" data-view="personal">Ver armario</button>
+      </div>
+      <p class="text-sm muted mb-2">Ocasión: <b class="text-white">${cap(outfit.occasion)}</b></p>
+      ${first ? `<p class="font-medium">${first.pieces.map((p) => esc(p.name)).join(' + ')}</p>` : empty('No hay prendas para este clima. Añade algunas en Personal.')}
+      <p class="text-xs muted mt-2">${outfit.tips.join(' · ')} ${first?.sample ? '<span class="sample">MUESTRA</span>' : ''}</p>
+    </section>
+  </div>`;
 }
